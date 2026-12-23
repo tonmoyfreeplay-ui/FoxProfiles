@@ -9,6 +9,12 @@ jobs:
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.13" }
-      - run: gradle assembleDebug
+      - name: Build
+        run: |
+          if [ -f FoxProfiles.zip ]; then unzip -o FoxProfiles.zip; fi
+          f=$(find . -name settings.gradle | head -n 1)
+          if [ -z "$f" ]; then echo "settings.gradle nei"; ls -R; exit 1; fi
+          cd "$(dirname "$f")"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with: { name: FoxProfiles-apk, path: app/build/outputs/apk/debug/*.apk }
+        with: { name: FoxProfiles-apk, path: "**/build/outputs/apk/debug/*.apk" }
